@@ -98,5 +98,4 @@ class InvoiceFormDatePickerTests(TestCase):
         for field, value in expected.items():
             html = str(form[field])
             self.assertIn('type="date"', html)
-            self.assertIn("w-50", html)
             self.assertIn(f'value="{value}"', html)

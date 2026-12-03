@@ -1,5 +1,5 @@
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Div, Field
+from crispy_forms.layout import Column, Div, Field, Layout, Row
 from django import forms
 from django.forms import inlineformset_factory
 from django.utils import timezone
@@ -151,9 +151,7 @@ class InvoiceForm(forms.ModelForm):
             "currency",
         )
         widgets = {
-            field: forms.DateInput(
-                attrs={"type": "date", "class": "w-50"}, format="%Y-%m-%d"
-            )
+            field: forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
             for field in ("issue_date", "start_date", "end_date", "due_date")
         }
 
@@ -169,6 +167,21 @@ class InvoiceForm(forms.ModelForm):
         self.helper.form_method = "post"
         self.helper.form_class = "form-inline"
         self.helper.form_tag = False
+        # Show the date fields two to a row.
+        self.helper.layout = Layout(
+            "invoice_number",
+            "name",
+            "project",
+            Row(Column("start_date"), Column("end_date")),
+            Row(Column("issue_date"), Column("due_date")),
+            "amount",
+            "paid_amount",
+            "balance",
+            "net",
+            "cost",
+            "hours",
+            "currency",
+        )
 
 
 class NoteForm(forms.ModelForm):
