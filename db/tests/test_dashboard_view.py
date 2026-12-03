@@ -202,3 +202,40 @@ class DashboardMonthlyStatcardsTest(TestCase):
         self.assertEqual(len(gross), 12)
         self.assertEqual(gross[0], 500)
         self.assertEqual(gross[-1], 1800)
+
+    def test_unpaid_invoices_highlighted(self):
+        import re
+
+        from django.urls import reverse
+
+        self.client.force_login(self.superuser)
+        html = self.client.get(reverse("dashboard")).content.decode()
+        invoice_links = re.findall(
+            r'<a class="([^"]*)"\s+href="/dashboard/invoice/[0-9a-f]+/"', html
+        )
+        self.assertEqual(len(invoice_links), 3)
+        self.assertEqual(
+            sum("list-group-item-warning" in cls for cls in invoice_links), 2
+        )
+
+    def test_uninvoiced_time_highlighted(self):
+        import re
+
+        from django.urls import reverse
+
+        from db.models import Invoice
+
+        Time.objects.create(user=self.superuser, hours=1, description="Open")
+        Time.objects.create(
+            user=self.superuser,
+            hours=2,
+            description="Billed",
+            invoice=Invoice.objects.first(),
+        )
+        self.client.force_login(self.superuser)
+        html = self.client.get(reverse("dashboard")).content.decode()
+        time_links = re.findall(
+            r'<a class="([^"]*)"\s+href="/dashboard/time/[0-9a-f]+/"', html
+        )
+        self.assertEqual(len(time_links), 2)
+        self.assertEqual(sum("list-group-item-warning" in cls for cls in time_links), 1)
