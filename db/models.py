@@ -269,6 +269,27 @@ class Time(BaseModel):
         return reverse("time_view", args=[self.id])
 
 
+class Expense(BaseModel):
+    """A fixed charge on an invoice, such as hosting fees or reimbursed
+    expenses. ``name`` labels the line (e.g. "Hosting"); ``cost`` is what
+    the charge costs us, so pass-through expenses can net to zero."""
+
+    invoice = models.ForeignKey(
+        Invoice, related_name="expenses", on_delete=models.CASCADE
+    )
+    date = models.DateField(default=timezone.now)
+    amount = models.DecimalField("Amount", max_digits=12, decimal_places=2)
+    cost = models.DecimalField(
+        "Cost", default=0, blank=True, max_digits=12, decimal_places=2
+    )
+
+    class Meta:
+        ordering = ["date"]
+
+    def get_absolute_url(self):
+        return self.invoice.get_absolute_url()
+
+
 class Note(BaseModel):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,

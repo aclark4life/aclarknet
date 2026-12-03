@@ -103,14 +103,18 @@ class InvoiceViewRedirectTests(TestCase):
         
         # Create the view
         view = InvoiceUpdateView()
-        # Include valid (empty) time formset management data so
-        # get_time_formset().is_valid() succeeds and form_valid() takes
-        # the redirect path being tested here.
+        # Include valid (empty) time and expense formset management data so
+        # both formsets validate and form_valid() takes the redirect path
+        # being tested here.
         post_data = {
             "times-TOTAL_FORMS": "0",
             "times-INITIAL_FORMS": "0",
             "times-MIN_NUM_FORMS": "0",
             "times-MAX_NUM_FORMS": "1000",
+            "expenses-TOTAL_FORMS": "0",
+            "expenses-INITIAL_FORMS": "0",
+            "expenses-MIN_NUM_FORMS": "0",
+            "expenses-MAX_NUM_FORMS": "1000",
         }
         request = self.factory.post(
             f'/invoice/{real_invoice.pk}/update/', post_data

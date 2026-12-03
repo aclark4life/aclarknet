@@ -4,7 +4,17 @@ from django import forms
 from django.forms import inlineformset_factory
 from django.utils import timezone
 
-from .models import Client, Company, Contact, Invoice, Note, Project, Task, Time
+from .models import (
+    Client,
+    Company,
+    Contact,
+    Expense,
+    Invoice,
+    Note,
+    Project,
+    Task,
+    Time,
+)
 
 
 class ClientForm(forms.ModelForm):
@@ -423,4 +433,39 @@ TimeEntryFormSet = inlineformset_factory(
     extra=0,  # Number of empty forms to display
     can_delete=True,
     fields=["date", "hours", "description", "project", "task", "user"],
+)
+
+
+class ExpenseForm(forms.ModelForm):
+    """Form for expenses (hosting fees, reimbursements) on an invoice."""
+
+    class Meta:
+        model = Expense
+        fields = ["date", "name", "description", "amount", "cost"]
+        labels = {"name": "Item"}
+        widgets = {
+            "date": forms.DateInput(
+                attrs={"type": "date", "class": "form-control"}, format="%Y-%m-%d"
+            ),
+            "name": forms.TextInput(
+                attrs={"class": "form-control", "placeholder": "e.g. Hosting"}
+            ),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 2}),
+            "amount": forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}),
+            "cost": forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}),
+        }
+
+    def has_changed(self):
+        # The blank row is pre-filled with today's date, which never compares
+        # equal to its datetime default; ignore it so an untouched row is
+        # skipped instead of failing validation.
+        return bool(set(self.changed_data) - {"date"})
+
+
+ExpenseFormSet = inlineformset_factory(
+    Invoice,
+    Expense,
+    form=ExpenseForm,
+    extra=1,  # One blank row for adding an expense; left blank, it's ignored
+    can_delete=True,
 )

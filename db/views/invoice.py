@@ -29,7 +29,7 @@ from .base import (
     RedirectToObjectViewMixin,
     SuperuserRequiredMixin,
 )
-from ..forms import InvoiceForm, TimeEntryFormSet
+from ..forms import ExpenseFormSet, InvoiceForm, TimeEntryFormSet
 from ..models import Invoice, Project, Time
 
 locale.setlocale(locale.LC_ALL, "")
@@ -212,6 +212,7 @@ class InvoiceDetailView(BaseInvoiceView, DetailView):
         context["is_detail_view"] = True
 
         context["times"] = times
+        context["expenses"] = invoice.expenses.all()
         context["user_calculations"] = user_calculations
         context["calc_total_hours"] = total_hours
         context["calc_total_amount"] = total_amount
@@ -237,14 +238,22 @@ class InvoiceUpdateView(
             formset = TimeEntryFormSet(instance=self.object)
         return formset
 
+    def get_expense_formset(self):
+        """Get the expense formset for the invoice."""
+        if self.request.POST:
+            return ExpenseFormSet(self.request.POST, instance=self.object)
+        return ExpenseFormSet(instance=self.object)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["url_cancel"] = f"{self.model_name}_view"
         context["pk"] = self.kwargs["pk"]
 
-        # Add the formset to the context
+        # Add the formsets to the context
         if "time_formset" not in kwargs:
             context["time_formset"] = self.get_time_formset()
+        if "expense_formset" not in kwargs:
+            context["expense_formset"] = self.get_expense_formset()
 
         return context
 
@@ -261,15 +270,22 @@ class InvoiceUpdateView(
 
     def form_valid(self, form):
         time_formset = self.get_time_formset()
+        expense_formset = self.get_expense_formset()
 
-        if time_formset.is_valid():
+        if time_formset.is_valid() and expense_formset.is_valid():
             self.object = form.save()
             time_formset.instance = self.object
             time_formset.save()
+            expense_formset.instance = self.object
+            expense_formset.save()
             return super().form_valid(form)
         else:
             return self.render_to_response(
-                self.get_context_data(form=form, time_formset=time_formset)
+                self.get_context_data(
+                    form=form,
+                    time_formset=time_formset,
+                    expense_formset=expense_formset,
+                )
             )
 
 
@@ -317,6 +333,7 @@ class InvoiceExportPDFView(BaseInvoiceView, View):
         context["pdf"] = True
         context["object"] = obj
         context["times"] = obj.times.all().order_by("date")
+        context["expenses"] = obj.expenses.all()
         template = get_template(self.template_name)
         html_content = template.render(context)
         pdf_file = io.BytesIO()

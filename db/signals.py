@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils.html import strip_tags
 
 from aclarknet.email_utils import send_notification_email
+from .models import Expense
 from .models import Invoice
 from .models import Time
 
@@ -134,6 +135,11 @@ def update_invoice(sender, instance, **kwargs):
 
         instance.save()
 
+    # Expenses (hosting fees, reimbursements) add to the total but not hours.
+    for expense in Expense.objects.filter(invoice=instance):
+        instance.amount += expense.amount or 0
+        instance.cost += expense.cost or 0
+
     instance.net = instance.amount - instance.cost
     if instance.paid_amount:
         instance.balance = instance.amount - instance.paid_amount
@@ -157,5 +163,15 @@ def update_invoice_on_time_save(sender, instance, **kwargs):
 @receiver(post_delete, sender=Time)
 def update_invoice_on_time_delete(sender, instance, **kwargs):
     invoice = instance.invoice
+    if invoice:
+        update_invoice(Invoice, invoice)
+
+
+@receiver(post_save, sender=Expense)
+@receiver(post_delete, sender=Expense)
+def update_invoice_on_expense_change(sender, instance, **kwargs):
+    # On cascade delete the invoice is already gone, so look it up instead of
+    # following the relation.
+    invoice = Invoice.objects.filter(pk=instance.invoice_id).first()
     if invoice:
         update_invoice(Invoice, invoice)

@@ -9,6 +9,7 @@ from .models import (
     Client,
     Company,
     Contact,
+    Expense,
     Invoice,
     Note,
     Project,
@@ -219,6 +220,12 @@ class TaskResource(ImportExportModelResource):
 
         if "id" not in dataset.headers:
             dataset.headers.append("id")
+
+
+@admin.register(Expense)
+class ExpenseAdmin(admin.ModelAdmin):
+    list_display = ["date", "name", "invoice", "amount", "cost"]
+    search_fields = ["name", "description", "invoice__name"]
 
 
 @admin.register(Task)
