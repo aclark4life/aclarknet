@@ -151,7 +151,9 @@ class InvoiceForm(forms.ModelForm):
             "currency",
         )
         widgets = {
-            field: forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
+            field: forms.DateInput(
+                attrs={"type": "date", "class": "w-50"}, format="%Y-%m-%d"
+            )
             for field in ("issue_date", "start_date", "end_date", "due_date")
         }
 
