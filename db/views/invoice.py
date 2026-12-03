@@ -184,6 +184,21 @@ class InvoiceDetailView(BaseInvoiceView, DetailView):
         # Sort by username for consistent display
         user_calculations.sort(key=lambda x: x["username"])
 
+        # Expenses get their own row and count toward the totals, so the
+        # Total row matches the invoice amount.
+        expenses = invoice.expenses.all()
+        expense_calculation = None
+        if expenses:
+            expense_amount = sum((e.amount or 0 for e in expenses), Decimal("0"))
+            expense_cost = sum((e.cost or 0 for e in expenses), Decimal("0"))
+            expense_calculation = {
+                "amount": expense_amount,
+                "cost": expense_cost,
+                "difference": expense_amount - expense_cost,
+            }
+            total_amount += expense_amount
+            total_cost += expense_cost
+
         # Define extra field values with formatted currency
         # Use safe formatting with None checks
         # self.field_values_extra = [
@@ -212,7 +227,8 @@ class InvoiceDetailView(BaseInvoiceView, DetailView):
         context["is_detail_view"] = True
 
         context["times"] = times
-        context["expenses"] = invoice.expenses.all()
+        context["expenses"] = expenses
+        context["expense_calculation"] = expense_calculation
         context["user_calculations"] = user_calculations
         context["calc_total_hours"] = total_hours
         context["calc_total_amount"] = total_amount

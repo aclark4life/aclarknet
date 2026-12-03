@@ -55,6 +55,22 @@
                 </td>
               </tr>
             {% endfor %}
+            {% if expense_calculation %}
+              <tr class="totals-row">
+                <td>Expenses</td>
+                <td class="text-end">-</td>
+                <td class="text-end">-</td>
+                <td class="text-end">-</td>
+                <td class="text-end">{{ expense_calculation.amount|currencyfmt:"USD" }}</td>
+                <td class="text-end">{{ expense_calculation.cost|currencyfmt:"USD" }}</td>
+                <td class="text-end">{{ expense_calculation.difference|currencyfmt:"USD" }}</td>
+                <td class="text-end">
+                  <button class="btn btn-outline-primary btn-sm copy-row-btn" title="Copy row">
+                    <i class="fa-solid fa-copy"></i>
+                  </button>
+                </td>
+              </tr>
+            {% endif %}
             <tr class="fw-bold totals-row">
               <td>Total</td>
               <td class="text-end">{{ calc_total_hours|floatformat:2 }}</td>

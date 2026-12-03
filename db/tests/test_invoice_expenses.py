@@ -128,3 +128,21 @@ class InvoiceExpenseViewsTest(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "application/pdf")
+
+    def test_expenses_in_total_section(self):
+        Expense.objects.create(
+            invoice=self.invoice, name="Hosting", amount=50, cost=20
+        )
+        response = self.client.get(reverse("invoice_view", args=[self.invoice.pk]))
+        self.assertEqual(
+            response.context["expense_calculation"],
+            {
+                "amount": Decimal("50"),
+                "cost": Decimal("20"),
+                "difference": Decimal("30"),
+            },
+        )
+        self.assertEqual(response.context["calc_total_amount"], Decimal("50"))
+        self.assertEqual(response.context["calc_total_difference"], Decimal("30"))
+        self.assertContains(response, 'id="totals-table"')
+        self.assertContains(response, "<td>Expenses</td>", html=False)
