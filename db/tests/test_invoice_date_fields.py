@@ -74,3 +74,28 @@ class InvoiceModelFieldTests(TestCase):
                 hasattr(invoice, field_name),
                 f"Invoice model is missing field '{field_name}' declared in InvoiceForm"
             )
+
+
+class InvoiceFormDatePickerTests(TestCase):
+    """Test that InvoiceForm date fields render as date pickers."""
+
+    def test_date_fields_use_date_inputs(self):
+        from db.forms import InvoiceForm
+
+        invoice = Invoice(
+            issue_date=date(2026, 1, 15),
+            start_date=date(2026, 1, 1),
+            end_date=date(2026, 1, 31),
+            due_date=date(2026, 2, 15),
+        )
+        form = InvoiceForm(instance=invoice)
+        expected = {
+            "issue_date": "2026-01-15",
+            "start_date": "2026-01-01",
+            "end_date": "2026-01-31",
+            "due_date": "2026-02-15",
+        }
+        for field, value in expected.items():
+            html = str(form[field])
+            self.assertIn('type="date"', html)
+            self.assertIn(f'value="{value}"', html)

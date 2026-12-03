@@ -150,6 +150,10 @@ class InvoiceForm(forms.ModelForm):
             "hours",
             "currency",
         )
+        widgets = {
+            field: forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
+            for field in ("issue_date", "start_date", "end_date", "due_date")
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
