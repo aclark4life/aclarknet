@@ -1,6 +1,8 @@
 """Tests for text_filters template tags."""
+from decimal import Decimal
+
 from django.test import TestCase
-from db.templatetags.text_filters import title_case, format_field_value
+from db.templatetags.text_filters import format_field_value, is_unpaid, title_case
 
 
 class TitleCaseFilterTest(TestCase):
@@ -94,3 +96,23 @@ class FormatFieldValueFilterTest(TestCase):
         
         result = format_field_value(None, 'description')
         self.assertEqual(result, '')
+
+
+class IsUnpaidFilterTest(TestCase):
+    """Test the is_unpaid template filter."""
+
+    def test_invoice_with_balance(self):
+        row = [("type", "invoice"), ("id", 1), ("balance", Decimal("100.00"))]
+        self.assertTrue(is_unpaid(row))
+
+    def test_paid_invoice(self):
+        row = [("type", "invoice"), ("id", 1), ("balance", Decimal("0.00"))]
+        self.assertFalse(is_unpaid(row))
+
+    def test_invoice_without_balance(self):
+        row = [("type", "invoice"), ("id", 1), ("balance", None)]
+        self.assertFalse(is_unpaid(row))
+
+    def test_non_invoice_row(self):
+        row = [("type", "time"), ("id", 1), ("balance", Decimal("100.00"))]
+        self.assertFalse(is_unpaid(row))

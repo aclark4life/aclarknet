@@ -91,3 +91,17 @@ def is_not_invoiced(field_values):
         if field_name == "invoice" and field_value is None:
             return True
     return False
+
+
+@register.filter
+def is_unpaid(field_values):
+    """Return True if the row is an invoice with a balance due.
+
+    Args:
+        field_values: List of (field_name, field_value) tuples for a table row.
+
+    Returns:
+        bool: True if the row is an invoice whose 'balance' is greater than 0.
+    """
+    values = dict(field_values)
+    return values.get("type") == "invoice" and (values.get("balance") or 0) > 0
