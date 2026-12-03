@@ -4,7 +4,7 @@
     <h6 class="text-muted text-uppercase mb-0">{{ statcard.label }}</h6>
     <button class="btn btn-link btn-sm text-muted p-0 copy-statcards-btn"
             title="Copy"
-            data-copy="{{ statcard.label }}&#10;Gross: {{ statcard.invoices.gross|default:0|currencyfmt:"USD" }}&#10;Cost: {{ statcard.invoices.cost|default:0|currencyfmt:"USD" }}&#10;Net: {{ statcard.invoices.net|default:0|currencyfmt:"USD" }}">
+            data-copy="Gross: {{ statcard.invoices.gross|default:0|currencyfmt:"USD" }}&#10;Cost: {{ statcard.invoices.cost|default:0|currencyfmt:"USD" }}&#10;Net: {{ statcard.invoices.net|default:0|currencyfmt:"USD" }}">
       <i class="fa-solid fa-copy"></i>
     </button>
   </div>
