@@ -78,30 +78,19 @@ def format_field_value(field_value, field_name):
 
 
 @register.filter
-def is_not_invoiced(field_values):
-    """Return True if the row contains an invoice field with no invoice assigned.
-
-    Args:
-        field_values: List of (field_name, field_value) tuples for a table row.
-
-    Returns:
-        bool: True if an 'invoice' field exists and its value is None.
-    """
-    for field_name, field_value in field_values:
-        if field_name == "invoice" and field_value is None:
-            return True
-    return False
-
-
-@register.filter
 def is_unpaid(field_values):
-    """Return True if the row is an invoice with a balance due.
+    """Return True if the row is an unpaid invoice or belongs to one.
 
     Args:
         field_values: List of (field_name, field_value) tuples for a table row.
 
     Returns:
-        bool: True if the row is an invoice whose 'balance' is greater than 0.
+        bool: True if the row is an invoice whose 'balance' is greater than 0,
+        or has an 'invoice' field holding such an invoice (e.g. time entries).
     """
     values = dict(field_values)
-    return values.get("type") == "invoice" and (values.get("balance") or 0) > 0
+    if values.get("type") == "invoice":
+        balance = values.get("balance")
+    else:
+        balance = getattr(values.get("invoice"), "balance", None)
+    return (balance or 0) > 0

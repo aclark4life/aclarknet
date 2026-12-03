@@ -218,7 +218,7 @@ class DashboardMonthlyStatcardsTest(TestCase):
             sum("list-group-item-warning" in cls for cls in invoice_links), 2
         )
 
-    def test_uninvoiced_time_highlighted(self):
+    def test_time_on_unpaid_invoice_highlighted(self):
         import re
 
         from django.urls import reverse
@@ -226,16 +226,23 @@ class DashboardMonthlyStatcardsTest(TestCase):
         from db.models import Invoice
 
         Time.objects.create(user=self.superuser, hours=1, description="Open")
-        Time.objects.create(
-            user=self.superuser,
-            hours=2,
-            description="Billed",
-            invoice=Invoice.objects.first(),
-        )
+        for name in ("Unpaid this month", "Paid this month"):
+            Time.objects.create(
+                user=self.superuser,
+                hours=2,
+                description=name,
+                invoice=Invoice.objects.get(name=name),
+            )
+        # Adding time recomputes invoice totals via a signal, so reset the
+        # balances afterwards.
+        Invoice.objects.filter(name="Unpaid this month").update(balance=1000)
+        Invoice.objects.filter(name="Paid this month").update(balance=0)
         self.client.force_login(self.superuser)
         html = self.client.get(reverse("dashboard")).content.decode()
         time_links = re.findall(
             r'<a class="([^"]*)"\s+href="/dashboard/time/[0-9a-f]+/"', html
         )
+        # The dashboard hides time on paid invoices, leaving "Open" and
+        # "Unpaid this month".
         self.assertEqual(len(time_links), 2)
         self.assertEqual(sum("list-group-item-warning" in cls for cls in time_links), 1)
