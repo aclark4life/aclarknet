@@ -82,13 +82,8 @@ class DashboardView(BaseView, UserPassesTestMixin, ListView):
         today = timezone.localdate()
         month_start = today.replace(day=1)
         next_month_start = (month_start + timezone.timedelta(days=32)).replace(day=1)
-        # Monthly: unpaid invoices issued since the start of last month.
-        last_month_start = (month_start - timezone.timedelta(days=1)).replace(day=1)
-        monthly = invoice_totals(
-            get_base_queryset(Invoice).filter(
-                balance__gt=0, issue_date__gte=last_month_start
-            )
-        )
+        # Current: all unpaid invoices.
+        monthly = invoice_totals(get_base_queryset(Invoice).filter(balance__gt=0))
 
         # Sparkline trend for the cumulative row: running invoice totals over
         # the last 12 months.
@@ -140,7 +135,7 @@ class DashboardView(BaseView, UserPassesTestMixin, ListView):
                         "sparkline_labels": trend_labels,
                     },
                     "monthly": {
-                        "label": f"{last_month_start:%B %Y}",
+                        "label": "Current",
                         "invoices": monthly,
                     },
                 },

@@ -1,7 +1,5 @@
 """Tests for Dashboard view filtering."""
 
-from datetime import timedelta
-
 from django.contrib.auth import get_user_model
 from django.test import RequestFactory, TestCase
 from django.utils import timezone
@@ -135,7 +133,7 @@ class DashboardViewTest(TestCase):
 
 
 class DashboardMonthlyStatcardsTest(TestCase):
-    """Test that Dashboard view reports unpaid-since-last-month totals
+    """Test that Dashboard view reports current (all unpaid) totals
     alongside cumulative totals."""
 
     def setUp(self):
@@ -188,12 +186,9 @@ class DashboardMonthlyStatcardsTest(TestCase):
         )
         self.assertEqual(
             statcards["monthly"]["invoices"],
-            {"gross": 1000, "cost": 400, "net": 600},
+            {"gross": 1500, "cost": 500, "net": 1000},
         )
-        last_month = (timezone.localdate().replace(day=1) - timedelta(days=1)).replace(
-            day=1
-        )
-        self.assertEqual(statcards["monthly"]["label"], f"{last_month:%B %Y}")
+        self.assertEqual(statcards["monthly"]["label"], "Current")
 
     def test_cumulative_sparkline_trend(self):
         import json
