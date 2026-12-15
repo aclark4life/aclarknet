@@ -6,6 +6,7 @@ const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const ESLintPlugin = require("eslint-webpack-plugin");
 
 const common = require("./webpack.common.js");
+const sassLoader = require("./sass-loader.js");
 
 module.exports = merge(common, {
   target: "web",
@@ -68,7 +69,7 @@ module.exports = merge(common, {
           },
           "postcss-loader",
 
-          "sass-loader",
+          sassLoader,
 
         ],
       },
