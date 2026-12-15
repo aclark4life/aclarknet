@@ -356,6 +356,8 @@ class BaseView:
         Returns:
             List of field names from the item's corresponding form
         """
+        from django.forms import ModelForm
+
         from .. import forms
 
         # Map model names to their form classes
@@ -364,6 +366,19 @@ class BaseView:
 
         # Try to get the form class from the forms module
         form_class = getattr(forms, form_class_name, None)
+        if form_class is None:
+            # Multi-word models (e.g. StatementOfWork) don't capitalize to
+            # their form's name, so match on the form's model instead.
+            form_class = next(
+                (
+                    candidate
+                    for candidate in vars(forms).values()
+                    if isinstance(candidate, type)
+                    and issubclass(candidate, ModelForm)
+                    and getattr(candidate._meta, "model", None) is item._meta.model
+                ),
+                None,
+            )
 
         if form_class is not None:
             # First, try accessing Meta.fields directly (most reliable)

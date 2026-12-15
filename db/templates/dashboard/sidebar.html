@@ -65,6 +65,20 @@ Displays different navigation options based on user role (superuser vs regular u
               </a>
             </li>
             <li class="nav-item">
+              <a class="nav-link{% if statementofwork_nav %} active{% endif %}"
+                 href="{% url 'statementofwork_index' %}"
+                 {% if statementofwork_nav %}aria-current="page"{% endif %}>
+                Statements of Work
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link{% if termsofservice_nav %} active{% endif %}"
+                 href="{% url 'termsofservice_index' %}"
+                 {% if termsofservice_nav %}aria-current="page"{% endif %}>
+                Terms of Service
+              </a>
+            </li>
+            <li class="nav-item">
               <a class="nav-link{% if time_nav %} active{% endif %}"
                  href="{% url 'time_index' %}"
                  {% if time_nav %}aria-current="page"{% endif %}>

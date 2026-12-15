@@ -1,5 +1,6 @@
 {% extends 'dashboard/index.html' %}
-{% block dashhead_title %}<h2 class="dashhead-title">Delete {{ model_name|title }}</h2>{% endblock %}
+{% load text_filters %}
+{% block dashhead_title %}<h2 class="dashhead-title">Delete {{ model_name|verbose_model_name }}</h2>{% endblock %}
 {% block dashhead_toolbar %}{% endblock %}
 {% block dashboard %}
   <hr>

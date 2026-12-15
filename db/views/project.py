@@ -123,7 +123,15 @@ class ProjectDetailView(BaseProjectView, DetailView):
         if client:
             company = client.company
         invoices = Invoice.objects.filter(project=project).order_by("-created")
-        queryset_related = [q for q in [invoices] if q.exists()]
+        queryset_related = [
+            q
+            for q in [
+                project.statements_of_work.all(),
+                project.terms_of_service.all(),
+                invoices,
+            ]
+            if q.exists()
+        ]
         queryset_related = list(chain(*queryset_related))
         if company:
             queryset_related.insert(0, company)

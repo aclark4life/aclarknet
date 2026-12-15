@@ -1,6 +1,7 @@
 """Custom template filters for text formatting."""
 
 from django import template
+from django.apps import apps
 from db.templatetags.babel import currencyfmt
 
 register = template.Library()
@@ -94,3 +95,21 @@ def is_unpaid(field_values):
     else:
         balance = getattr(values.get("invoice"), "balance", None)
     return (balance or 0) > 0
+
+
+@register.filter
+def verbose_model_name(model_name):
+    """Show a db model's verbose name in Title Case.
+
+    Model names run words together ("statementofwork"), so look up the
+    model's verbose name ("statement of work") when there is one.
+
+    Examples:
+        {{ "statementofwork"|verbose_model_name }} -> "Statement Of Work"
+        {{ "invoice"|verbose_model_name }} -> "Invoice"
+    """
+    try:
+        name = apps.get_model("db", model_name)._meta.verbose_name
+    except (LookupError, ValueError, TypeError):
+        name = model_name
+    return title_case(str(name)) if name else name

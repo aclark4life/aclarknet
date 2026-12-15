@@ -17,6 +17,22 @@ from .base import (
     trigger_500,
 )
 
+# Agreement views
+from .agreement import (
+    StatementOfWorkCopyView,
+    StatementOfWorkCreateView,
+    StatementOfWorkDeleteView,
+    StatementOfWorkDetailView,
+    StatementOfWorkListView,
+    StatementOfWorkUpdateView,
+    TermsOfServiceCopyView,
+    TermsOfServiceCreateView,
+    TermsOfServiceDeleteView,
+    TermsOfServiceDetailView,
+    TermsOfServiceListView,
+    TermsOfServiceUpdateView,
+)
+
 # Client views
 from .client import (
     ClientCopyView,
@@ -141,6 +157,19 @@ __all__ = [
     "custom_404",
     "custom_500",
     "trigger_500",
+    # Agreement views
+    "StatementOfWorkCopyView",
+    "StatementOfWorkCreateView",
+    "StatementOfWorkDeleteView",
+    "StatementOfWorkDetailView",
+    "StatementOfWorkListView",
+    "StatementOfWorkUpdateView",
+    "TermsOfServiceCopyView",
+    "TermsOfServiceCreateView",
+    "TermsOfServiceDeleteView",
+    "TermsOfServiceDetailView",
+    "TermsOfServiceListView",
+    "TermsOfServiceUpdateView",
     # Client views
     "ClientCopyView",
     "ClientCreateView",

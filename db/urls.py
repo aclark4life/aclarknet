@@ -84,6 +84,22 @@ from .views import (
     InvoiceUpdateView,
 )
 
+# Agreement Views
+from .views import (
+    StatementOfWorkCopyView,
+    StatementOfWorkCreateView,
+    StatementOfWorkDeleteView,
+    StatementOfWorkDetailView,
+    StatementOfWorkListView,
+    StatementOfWorkUpdateView,
+    TermsOfServiceCopyView,
+    TermsOfServiceCreateView,
+    TermsOfServiceDeleteView,
+    TermsOfServiceDetailView,
+    TermsOfServiceListView,
+    TermsOfServiceUpdateView,
+)
+
 # Payment Views
 from .views import (
     CreateCheckoutSessionView,
@@ -255,6 +271,64 @@ urlpatterns += [
         "invoice/export-pdf/<object_id:object_id>",
         InvoiceExportPDFView.as_view(),
         name="invoice_export_pdf",
+    ),
+]
+
+urlpatterns += [
+    path("sow/", StatementOfWorkListView.as_view(), name="statementofwork_index"),
+    path("sow/", StatementOfWorkListView.as_view(), name="statementofwork_cancel"),
+    path(
+        "sow/create/",
+        StatementOfWorkCreateView.as_view(),
+        name="statementofwork_create",
+    ),
+    path(
+        "sow/<object_id:pk>/",
+        StatementOfWorkDetailView.as_view(),
+        name="statementofwork_view",
+    ),
+    path(
+        "sow/<object_id:pk>/update/",
+        StatementOfWorkUpdateView.as_view(),
+        name="statementofwork_edit",
+    ),
+    path(
+        "sow/<object_id:pk>/delete/",
+        StatementOfWorkDeleteView.as_view(),
+        name="statementofwork_delete",
+    ),
+    path(
+        "sow/<object_id:pk>/copy/",
+        StatementOfWorkCopyView.as_view(),
+        name="statementofwork_copy",
+    ),
+]
+
+urlpatterns += [
+    path("tos/", TermsOfServiceListView.as_view(), name="termsofservice_index"),
+    path("tos/", TermsOfServiceListView.as_view(), name="termsofservice_cancel"),
+    path(
+        "tos/create/", TermsOfServiceCreateView.as_view(), name="termsofservice_create"
+    ),
+    path(
+        "tos/<object_id:pk>/",
+        TermsOfServiceDetailView.as_view(),
+        name="termsofservice_view",
+    ),
+    path(
+        "tos/<object_id:pk>/update/",
+        TermsOfServiceUpdateView.as_view(),
+        name="termsofservice_edit",
+    ),
+    path(
+        "tos/<object_id:pk>/delete/",
+        TermsOfServiceDeleteView.as_view(),
+        name="termsofservice_delete",
+    ),
+    path(
+        "tos/<object_id:pk>/copy/",
+        TermsOfServiceCopyView.as_view(),
+        name="termsofservice_copy",
     ),
 ]
 

@@ -13,7 +13,9 @@ from .models import (
     Invoice,
     Note,
     Project,
+    StatementOfWork,
     Task,
+    TermsOfService,
     Time,
 )
 
@@ -226,6 +228,35 @@ class TaskResource(ImportExportModelResource):
 class ExpenseAdmin(admin.ModelAdmin):
     list_display = ["date", "name", "invoice", "amount", "cost"]
     search_fields = ["name", "description", "invoice__name"]
+
+
+@admin.register(StatementOfWork)
+class StatementOfWorkAdmin(admin.ModelAdmin):
+    list_display = [
+        "number",
+        "name",
+        "project",
+        "status",
+        "effective_date",
+        "expiration_date",
+    ]
+    list_filter = ["status"]
+    search_fields = ["name", "body", "project__name"]
+
+
+@admin.register(TermsOfService)
+class TermsOfServiceAdmin(admin.ModelAdmin):
+    list_display = [
+        "number",
+        "name",
+        "user",
+        "project",
+        "status",
+        "effective_date",
+        "expiration_date",
+    ]
+    list_filter = ["status"]
+    search_fields = ["name", "body", "user__username", "project__name"]
 
 
 @admin.register(Task)

@@ -7,7 +7,7 @@
        onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='none';">
     <div class="card-body p-2">
       <h6 class="card-title mb-1">
-        <span class="badge" style="background-color: {{ badge_color }}">{{ model_name|title }}</span>
+        <span class="badge" style="background-color: {{ badge_color }}">{{ model_name|verbose_model_name }}</span>
         {% for field_name, field_value in field_values %}
           {% if field_name in related_title_fields %}{{ field_value|default:"" }}{% endif %}
         {% endfor %}

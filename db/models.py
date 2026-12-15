@@ -1,3 +1,4 @@
+from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
@@ -288,6 +289,132 @@ class Expense(BaseModel):
 
     def get_absolute_url(self):
         return self.invoice.get_absolute_url()
+
+
+class Agreement(BaseModel):
+    """Contract text sent to another party, renewed each year.
+
+    ``body`` holds the terms themselves. A renewal is a new record that
+    ``supersedes`` the previous year's, so the history stays intact.
+    """
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        SENT = "sent", "Sent"
+        SIGNED = "signed", "Signed"
+        SUPERSEDED = "superseded", "Superseded"
+        EXPIRED = "expired", "Expired"
+
+    number = models.IntegerField("Number", unique=True, null=True, blank=True)
+    body = models.TextField("Text", blank=True, default="")
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.DRAFT
+    )
+    effective_date = models.DateField("Effective Date", default=timezone.now)
+    expiration_date = models.DateField("Expiration Date", blank=True, null=True)
+    sent_date = models.DateField("Sent Date", blank=True, null=True)
+    signed_date = models.DateField("Signed Date", blank=True, null=True)
+    supersedes = models.ForeignKey(
+        "self",
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="renewals",
+    )
+
+    class Meta:
+        abstract = True
+        ordering = ["-effective_date", "name"]
+
+    def default_name(self):
+        raise NotImplementedError("Subclasses must implement default_name()")
+
+    def save(self, *args, **kwargs):
+        if self.number is None:
+            with transaction.atomic():
+                max_number = (
+                    type(self)
+                    .objects.select_for_update()
+                    .aggregate(models.Max("number"))["number__max"]
+                )
+                self.number = (max_number or 0) + 1
+        if self.expiration_date is None and self.effective_date:
+            # Agreements run for a year unless told otherwise.
+            self.expiration_date = self.effective_date + relativedelta(years=1, days=-1)
+        if not self.name:
+            self.name = self.default_name()
+        super().save(*args, **kwargs)
+
+
+class StatementOfWork(Agreement):
+    """Customer-facing statement of work for a project."""
+
+    project = models.ForeignKey(
+        Project,
+        related_name="statements_of_work",
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+    )
+    task = models.ForeignKey(
+        Task,
+        related_name="statements_of_work",
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+    )
+    amount = models.DecimalField(
+        "Amount", blank=True, null=True, max_digits=12, decimal_places=2
+    )
+
+    class Meta(Agreement.Meta):
+        verbose_name = "statement of work"
+        verbose_name_plural = "statements of work"
+
+    def default_name(self):
+        project = self.project.name if self.project else "Statement of Work"
+        return f"{project} SOW {self.effective_date.year}"
+
+    def get_absolute_url(self):
+        return reverse("statementofwork_view", args=[self.id])
+
+
+class TermsOfService(Agreement):
+    """Subcontractor terms of service. With no project they cover all work."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="terms_of_service",
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+    )
+    project = models.ForeignKey(
+        Project,
+        related_name="terms_of_service",
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+    )
+    rate = models.DecimalField(
+        "Rate", blank=True, null=True, max_digits=12, decimal_places=2
+    )
+
+    class Meta(Agreement.Meta):
+        verbose_name = "terms of service"
+        verbose_name_plural = "terms of service"
+
+    def default_name(self):
+        who = str(self.user) if self.user else "Subcontractor"
+        return f"{who} TOS {self.effective_date.year}"
+
+    def save(self, *args, **kwargs):
+        if self.rate is None and self.user is not None:
+            self.rate = self.user.rate
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse("termsofservice_view", args=[self.id])
 
 
 class Note(BaseModel):

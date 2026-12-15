@@ -12,7 +12,9 @@ from .models import (
     Invoice,
     Note,
     Project,
+    StatementOfWork,
     Task,
+    TermsOfService,
     Time,
 )
 
@@ -192,6 +194,84 @@ class InvoiceForm(forms.ModelForm):
             "hours",
             "currency",
         )
+
+
+AGREEMENT_DATE_FIELDS = (
+    "effective_date",
+    "expiration_date",
+    "sent_date",
+    "signed_date",
+)
+
+
+class AgreementFormMixin:
+    """Shared layout for statements of work and terms of service.
+
+    ``party_fields`` are the fields that differ between the two: who the
+    agreement is with and what it pays.
+    """
+
+    party_fields = ()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Assigned on save, like invoice numbers.
+        self.fields["number"].disabled = True
+        self.helper = FormHelper()
+        self.helper.form_method = "post"
+        self.helper.form_class = "form-inline"
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            Row(Column("number"), Column("status")),
+            "name",
+            Row(*(Column(f) for f in self.party_fields)),
+            Row(Column("effective_date"), Column("expiration_date")),
+            Row(Column("sent_date"), Column("signed_date")),
+            Field("body", rows=20),
+        )
+
+
+class StatementOfWorkForm(AgreementFormMixin, forms.ModelForm):
+    party_fields = ("project", "task", "amount")
+
+    class Meta:
+        model = StatementOfWork
+        fields = (
+            "number",
+            "name",
+            "project",
+            "task",
+            "amount",
+            "status",
+            *AGREEMENT_DATE_FIELDS,
+            "body",
+        )
+        widgets = {
+            field: forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
+            for field in AGREEMENT_DATE_FIELDS
+        }
+
+
+class TermsOfServiceForm(AgreementFormMixin, forms.ModelForm):
+    party_fields = ("user", "project", "rate")
+
+    class Meta:
+        model = TermsOfService
+        fields = (
+            "number",
+            "name",
+            "user",
+            "project",
+            "rate",
+            "status",
+            *AGREEMENT_DATE_FIELDS,
+            "body",
+        )
+        widgets = {
+            field: forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
+            for field in AGREEMENT_DATE_FIELDS
+        }
+        labels = {"user": "Subcontractor"}
 
 
 class NoteForm(forms.ModelForm):

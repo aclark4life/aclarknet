@@ -1,10 +1,11 @@
+{% load text_filters %}
 {% if not dashboard or not view %}
   <div class="btn-toolbar">
     <div class="btn-group">
       {% if not is_detail_view %}
         <a class="btn-toolbar-item input-with-icon btn btn-outline-primary"
            href="{% url urls.url_create %}"><i class="fa-solid fa-plus"></i><span
-          class="ms-1">Add {{ model_name }}</span>
+          class="ms-1">Add {{ model_name|verbose_model_name }}</span>
         </a>
       {% else %}
 
@@ -22,6 +23,12 @@
           <a title="Add invoice" data-toggle="tooltip"
              href="{% url 'invoice_create' %}?project_id={{ project.id }}" class="btn btn-outline-primary"><i
             class="fa-solid fa-plus"></i><span class="d-none d-lg-inline">Add Invoice</span></a>
+          <a title="Add statement of work" data-toggle="tooltip"
+             href="{% url 'statementofwork_create' %}?project_id={{ project.id }}" class="btn btn-outline-primary"><i
+            class="fa-solid fa-plus"></i><span class="d-none d-lg-inline">Add SOW</span></a>
+          <a title="Add terms of service" data-toggle="tooltip"
+             href="{% url 'termsofservice_create' %}?project_id={{ project.id }}" class="btn btn-outline-primary"><i
+            class="fa-solid fa-plus"></i><span class="d-none d-lg-inline">Add TOS</span></a>
         {% elif model_name == "invoice" %}
           <a title="Add time" data-toggle="tooltip" href="{% url 'time_create' %}?invoice_id={{ invoice.id }}"
              class="btn btn-outline-primary"><i class="fa-solid fa-plus"></i><span class="d-none d-lg-inline">Add Time</span></a>
