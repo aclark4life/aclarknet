@@ -83,6 +83,18 @@ jobs:
           python -m pip install --upgrade pip
           pip install '.[dev,test]'
 
+      # Pages that render templates need frontend/build/manifest.json.
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - name: Build frontend assets
+        run: |
+          npm ci
+          npm run build
+
       # Run Django Tests
       - name: Run Django Tests
         env:
