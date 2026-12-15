@@ -1,6 +1,5 @@
 // ─────────────────────────────────────────────────────────────
 // Site theme
-//
 // Shared visual language rolled out site-wide: dark sticky nav
 // with brand mark, eyebrow labels, and a consistent brand color
 // system.
@@ -12,7 +11,7 @@
 }
 
 body {
-  font-family: "Inter", sans-serif;
+  font-family: Inter, sans-serif;
 }
 
 /* ── BRAND MARK ── */
@@ -21,7 +20,7 @@ body {
   align-items: baseline;
   gap: 0;
   text-decoration: none;
-  font-family: "Orbitron", sans-serif;
+  font-family: Orbitron, sans-serif;
   padding: 0 !important;
 
   .main {
@@ -31,14 +30,14 @@ body {
     color: #fff;
 
     .net {
-      color: #8899aa;
+      color: #89a;
       letter-spacing: normal;
     }
 
     .sep {
       font-size: 0.75em;
       letter-spacing: 0;
-      color: #8899aa;
+      color: #89a;
     }
   }
 
@@ -46,16 +45,16 @@ body {
     font-size: 1.1rem;
     font-weight: 700;
     letter-spacing: 0.18em;
-    color: #8899aa;
+    color: #89a;
   }
 }
 
 /* ── NAV ── */
 .site-nav {
   background: var(--dark);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
   padding: 1.75rem 0;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 20%);
   position: sticky;
   top: 0;
   z-index: 1000;
@@ -71,7 +70,7 @@ body {
     &:hover,
     &.active {
       color: #fff;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgb(255 255 255 / 8%);
     }
   }
 
@@ -80,7 +79,7 @@ body {
     font-weight: 600;
     padding: 0.4rem 1.1rem;
     border-radius: 4px;
-    border: 1.5px solid rgba(255, 255, 255, 0.4);
+    border: 1.5px solid rgb(255 255 255 / 40%);
     color: #fff;
     text-decoration: none;
     white-space: nowrap;
@@ -116,7 +115,7 @@ body {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(100deg, rgba(15, 43, 61, 0.88) 0%, rgba(19, 111, 147, 0.7) 55%, rgba(25, 151, 198, 0.4) 100%);
+    background: linear-gradient(100deg, rgb(15 43 61 / 88%) 0%, rgb(19 111 147 / 70%) 55%, rgb(25 151 198 / 40%) 100%);
   }
 
   .container {
@@ -128,7 +127,7 @@ body {
     font-size: clamp(2rem, 5vw, 3.4rem);
     font-weight: 700;
     line-height: 1.15;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+    text-shadow: 0 1px 8px rgb(0 0 0 / 30%);
   }
 
   .lead {
@@ -186,7 +185,7 @@ body {
     height: 420px;
     width: 100%;
     border-radius: 8px;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 12%);
   }
 }
 
@@ -222,7 +221,7 @@ body {
     content: "";
     position: absolute;
     inset: 0;
-    background: rgba(15, 43, 61, 0.82);
+    background: rgb(15 43 61 / 82%);
   }
 
   .container {
@@ -276,7 +275,7 @@ body {
   transition: box-shadow 0.15s;
 
   &:hover {
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 18px rgb(0 0 0 / 8%);
   }
 }
 
@@ -287,15 +286,15 @@ body {
 
 .auth-card {
   background: #fff;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 6%);
 
   &:hover {
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 18px rgb(0 0 0 / 6%);
   }
 
   .form-control:focus {
     border-color: var(--brand);
-    box-shadow: 0 0 0 0.25rem rgba(25, 151, 198, 0.15);
+    box-shadow: 0 0 0 0.25rem rgb(25 151 198 / 15%);
   }
 
   .form-check-input:checked {
