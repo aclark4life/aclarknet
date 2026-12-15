@@ -92,12 +92,12 @@ from .views import (
     StatementOfWorkDetailView,
     StatementOfWorkListView,
     StatementOfWorkUpdateView,
-    TermsOfServiceCopyView,
-    TermsOfServiceCreateView,
-    TermsOfServiceDeleteView,
-    TermsOfServiceDetailView,
-    TermsOfServiceListView,
-    TermsOfServiceUpdateView,
+    TaskOrderCopyView,
+    TaskOrderCreateView,
+    TaskOrderDeleteView,
+    TaskOrderDetailView,
+    TaskOrderListView,
+    TaskOrderUpdateView,
 )
 
 # Payment Views
@@ -305,30 +305,28 @@ urlpatterns += [
 ]
 
 urlpatterns += [
-    path("tos/", TermsOfServiceListView.as_view(), name="termsofservice_index"),
-    path("tos/", TermsOfServiceListView.as_view(), name="termsofservice_cancel"),
+    path("to/", TaskOrderListView.as_view(), name="taskorder_index"),
+    path("to/", TaskOrderListView.as_view(), name="taskorder_cancel"),
+    path("to/create/", TaskOrderCreateView.as_view(), name="taskorder_create"),
     path(
-        "tos/create/", TermsOfServiceCreateView.as_view(), name="termsofservice_create"
+        "to/<object_id:pk>/",
+        TaskOrderDetailView.as_view(),
+        name="taskorder_view",
     ),
     path(
-        "tos/<object_id:pk>/",
-        TermsOfServiceDetailView.as_view(),
-        name="termsofservice_view",
+        "to/<object_id:pk>/update/",
+        TaskOrderUpdateView.as_view(),
+        name="taskorder_edit",
     ),
     path(
-        "tos/<object_id:pk>/update/",
-        TermsOfServiceUpdateView.as_view(),
-        name="termsofservice_edit",
+        "to/<object_id:pk>/delete/",
+        TaskOrderDeleteView.as_view(),
+        name="taskorder_delete",
     ),
     path(
-        "tos/<object_id:pk>/delete/",
-        TermsOfServiceDeleteView.as_view(),
-        name="termsofservice_delete",
-    ),
-    path(
-        "tos/<object_id:pk>/copy/",
-        TermsOfServiceCopyView.as_view(),
-        name="termsofservice_copy",
+        "to/<object_id:pk>/copy/",
+        TaskOrderCopyView.as_view(),
+        name="taskorder_copy",
     ),
 ]
 

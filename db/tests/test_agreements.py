@@ -1,4 +1,4 @@
-"""Tests for statements of work and terms of service."""
+"""Tests for statements of work and task orders."""
 
 import datetime
 from decimal import Decimal
@@ -8,8 +8,8 @@ from django.template import Context, Template
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
-from db.forms import StatementOfWorkForm, TermsOfServiceForm
-from db.models import Client, Project, StatementOfWork, TermsOfService
+from db.forms import StatementOfWorkForm, TaskOrderForm
+from db.models import Client, Project, StatementOfWork, TaskOrder
 from db.views.base import BaseView
 
 User = get_user_model()
@@ -17,27 +17,27 @@ User = get_user_model()
 
 class AgreementFormsTest(SimpleTestCase):
     def test_number_is_read_only(self):
-        for form_class in (StatementOfWorkForm, TermsOfServiceForm):
+        for form_class in (StatementOfWorkForm, TaskOrderForm):
             with self.subTest(form=form_class.__name__):
                 self.assertTrue(form_class().fields["number"].disabled)
 
     def test_party_fields(self):
         self.assertIn("project", StatementOfWorkForm().fields)
         self.assertIn("amount", StatementOfWorkForm().fields)
-        self.assertIn("user", TermsOfServiceForm().fields)
-        self.assertIn("rate", TermsOfServiceForm().fields)
+        self.assertIn("user", TaskOrderForm().fields)
+        self.assertIn("rate", TaskOrderForm().fields)
 
     def test_related_cards_find_multi_word_forms(self):
         view = BaseView()
         self.assertIn("body", view._get_model_form_fields(StatementOfWork()))
-        self.assertIn("rate", view._get_model_form_fields(TermsOfService()))
+        self.assertIn("rate", view._get_model_form_fields(TaskOrder()))
 
 
 class AgreementUrlsTest(SimpleTestCase):
     def test_urls(self):
         for model_name, prefix in (
             ("statementofwork", "/sow/"),
-            ("termsofservice", "/tos/"),
+            ("taskorder", "/to/"),
         ):
             with self.subTest(model=model_name):
                 self.assertTrue(reverse(f"{model_name}_index").endswith(prefix))
@@ -54,7 +54,7 @@ class VerboseModelNameFilterTest(SimpleTestCase):
 
     def test_multi_word_models(self):
         self.assertEqual(self.render("statementofwork"), "Statement Of Work")
-        self.assertEqual(self.render("termsofservice"), "Terms Of Service")
+        self.assertEqual(self.render("taskorder"), "Task Order")
 
     def test_single_word_model(self):
         self.assertEqual(self.render("invoice"), "Invoice")
@@ -72,9 +72,9 @@ class AgreementModelTest(TestCase):
     def test_numbers_increment_per_model(self):
         first = StatementOfWork.objects.create(project=self.project)
         second = StatementOfWork.objects.create(project=self.project)
-        tos = TermsOfService.objects.create(user=self.user)
+        task_order = TaskOrder.objects.create(user=self.user)
         self.assertEqual(second.number, first.number + 1)
-        self.assertEqual(tos.number, 1)
+        self.assertEqual(task_order.number, 1)
 
     def test_runs_one_year_by_default(self):
         sow = StatementOfWork.objects.create(
@@ -86,15 +86,15 @@ class AgreementModelTest(TestCase):
         sow = StatementOfWork.objects.create(
             project=self.project, effective_date=datetime.date(2027, 1, 1)
         )
-        tos = TermsOfService.objects.create(
+        task_order = TaskOrder.objects.create(
             user=self.user, effective_date=datetime.date(2027, 1, 1)
         )
         self.assertEqual(sow.name, "Website SOW 2027")
-        self.assertEqual(tos.name, "sub TOS 2027")
+        self.assertEqual(task_order.name, "sub TO 2027")
 
     def test_tos_rate_defaults_to_user_rate(self):
-        tos = TermsOfService.objects.create(user=self.user)
-        self.assertEqual(tos.rate, Decimal("90"))
+        task_order = TaskOrder.objects.create(user=self.user)
+        self.assertEqual(task_order.rate, Decimal("90"))
 
 
 class AgreementViewsTest(TestCase):
@@ -115,7 +115,7 @@ class AgreementViewsTest(TestCase):
 
     def test_create_prefills_project(self):
         response = self.client.get(
-            reverse("termsofservice_create") + f"?project_id={self.project.pk}"
+            reverse("taskorder_create") + f"?project_id={self.project.pk}"
         )
         self.assertEqual(response.context["form"].initial["project"], self.project)
 
@@ -131,10 +131,10 @@ class AgreementViewsTest(TestCase):
         self.assertEqual(initial["body"], self.sow.body)
 
     def test_project_shows_agreements(self):
-        tos = TermsOfService.objects.create(project=self.project)
+        task_order = TaskOrder.objects.create(project=self.project)
         response = self.client.get(reverse("project_view", args=[self.project.pk]))
         self.assertContains(response, self.sow.name)
-        self.assertContains(response, tos.name)
+        self.assertContains(response, task_order.name)
 
     def test_delete(self):
         response = self.client.post(

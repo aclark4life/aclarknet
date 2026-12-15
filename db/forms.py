@@ -14,7 +14,7 @@ from .models import (
     Project,
     StatementOfWork,
     Task,
-    TermsOfService,
+    TaskOrder,
     Time,
 )
 
@@ -205,7 +205,7 @@ AGREEMENT_DATE_FIELDS = (
 
 
 class AgreementFormMixin:
-    """Shared layout for statements of work and terms of service.
+    """Shared layout for statements of work and task orders.
 
     ``party_fields`` are the fields that differ between the two: who the
     agreement is with and what it pays.
@@ -252,11 +252,11 @@ class StatementOfWorkForm(AgreementFormMixin, forms.ModelForm):
         }
 
 
-class TermsOfServiceForm(AgreementFormMixin, forms.ModelForm):
+class TaskOrderForm(AgreementFormMixin, forms.ModelForm):
     party_fields = ("user", "project", "rate")
 
     class Meta:
-        model = TermsOfService
+        model = TaskOrder
         fields = (
             "number",
             "name",

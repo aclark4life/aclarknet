@@ -15,7 +15,7 @@ from .models import (
     Project,
     StatementOfWork,
     Task,
-    TermsOfService,
+    TaskOrder,
     Time,
 )
 
@@ -244,8 +244,8 @@ class StatementOfWorkAdmin(admin.ModelAdmin):
     search_fields = ["name", "body", "project__name"]
 
 
-@admin.register(TermsOfService)
-class TermsOfServiceAdmin(admin.ModelAdmin):
+@admin.register(TaskOrder)
+class TaskOrderAdmin(admin.ModelAdmin):
     list_display = [
         "number",
         "name",

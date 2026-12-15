@@ -72,10 +72,10 @@ Displays different navigation options based on user role (superuser vs regular u
               </a>
             </li>
             <li class="nav-item">
-              <a class="nav-link{% if termsofservice_nav %} active{% endif %}"
-                 href="{% url 'termsofservice_index' %}"
-                 {% if termsofservice_nav %}aria-current="page"{% endif %}>
-                Terms of Service
+              <a class="nav-link{% if taskorder_nav %} active{% endif %}"
+                 href="{% url 'taskorder_index' %}"
+                 {% if taskorder_nav %}aria-current="page"{% endif %}>
+                Task Orders
               </a>
             </li>
             <li class="nav-item">

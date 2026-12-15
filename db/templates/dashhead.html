@@ -26,9 +26,9 @@
           <a title="Add statement of work" data-toggle="tooltip"
              href="{% url 'statementofwork_create' %}?project_id={{ project.id }}" class="btn btn-outline-primary"><i
             class="fa-solid fa-plus"></i><span class="d-none d-lg-inline">Add SOW</span></a>
-          <a title="Add terms of service" data-toggle="tooltip"
-             href="{% url 'termsofservice_create' %}?project_id={{ project.id }}" class="btn btn-outline-primary"><i
-            class="fa-solid fa-plus"></i><span class="d-none d-lg-inline">Add TOS</span></a>
+          <a title="Add task order" data-toggle="tooltip"
+             href="{% url 'taskorder_create' %}?project_id={{ project.id }}" class="btn btn-outline-primary"><i
+            class="fa-solid fa-plus"></i><span class="d-none d-lg-inline">Add TO</span></a>
         {% elif model_name == "invoice" %}
           <a title="Add time" data-toggle="tooltip" href="{% url 'time_create' %}?invoice_id={{ invoice.id }}"
              class="btn btn-outline-primary"><i class="fa-solid fa-plus"></i><span class="d-none d-lg-inline">Add Time</span></a>

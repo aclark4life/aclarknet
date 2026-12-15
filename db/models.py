@@ -379,19 +379,19 @@ class StatementOfWork(Agreement):
         return reverse("statementofwork_view", args=[self.id])
 
 
-class TermsOfService(Agreement):
-    """Subcontractor terms of service. With no project they cover all work."""
+class TaskOrder(Agreement):
+    """Subcontractor task order. With no project it covers all their work."""
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        related_name="terms_of_service",
+        related_name="task_orders",
         blank=True,
         null=True,
         on_delete=models.SET_NULL,
     )
     project = models.ForeignKey(
         Project,
-        related_name="terms_of_service",
+        related_name="task_orders",
         blank=True,
         null=True,
         on_delete=models.SET_NULL,
@@ -401,12 +401,12 @@ class TermsOfService(Agreement):
     )
 
     class Meta(Agreement.Meta):
-        verbose_name = "terms of service"
-        verbose_name_plural = "terms of service"
+        verbose_name = "task order"
+        verbose_name_plural = "task orders"
 
     def default_name(self):
         who = str(self.user) if self.user else "Subcontractor"
-        return f"{who} TOS {self.effective_date.year}"
+        return f"{who} TO {self.effective_date.year}"
 
     def save(self, *args, **kwargs):
         if self.rate is None and self.user is not None:
@@ -414,7 +414,7 @@ class TermsOfService(Agreement):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
-        return reverse("termsofservice_view", args=[self.id])
+        return reverse("taskorder_view", args=[self.id])
 
 
 class Note(BaseModel):

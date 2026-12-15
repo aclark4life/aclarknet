@@ -1,4 +1,4 @@
-"""Statement of work and terms of service views.
+"""Statement of work and task order views.
 
 Both are agreements (see ``db.models.Agreement``) and share everything but
 the party they are with, so each view here is a small subclass.
@@ -23,8 +23,8 @@ from .base import (
     RedirectToObjectViewMixin,
     SuperuserRequiredMixin,
 )
-from ..forms import StatementOfWorkForm, TermsOfServiceForm
-from ..models import Project, StatementOfWork, TermsOfService
+from ..forms import StatementOfWorkForm, TaskOrderForm
+from ..models import Project, StatementOfWork, TaskOrder
 
 
 def project_chain(project):
@@ -174,18 +174,18 @@ class StatementOfWorkCopyView(AgreementCopyMixin, BaseStatementOfWorkView, Creat
     pass
 
 
-# --- Terms of service ---
+# --- Task orders ---
 
 
-class BaseTermsOfServiceView(BaseView, SuperuserRequiredMixin):
-    model = TermsOfService
-    form_model = TermsOfServiceForm
-    form_class = TermsOfServiceForm
+class BaseTaskOrderView(BaseView, SuperuserRequiredMixin):
+    model = TaskOrder
+    form_model = TaskOrderForm
+    form_class = TaskOrderForm
     template_name = "edit.html"
     related_title_fields = ["name", "title", "subject"]
 
 
-class TermsOfServiceListView(AgreementListMixin, BaseTermsOfServiceView, ListView):
+class TaskOrderListView(AgreementListMixin, BaseTaskOrderView, ListView):
     field_values_include = [
         "number",
         "name",
@@ -198,12 +198,10 @@ class TermsOfServiceListView(AgreementListMixin, BaseTermsOfServiceView, ListVie
     ]
 
     def get_queryset(self):
-        return TermsOfService.objects.select_related("user", "project")
+        return TaskOrder.objects.select_related("user", "project")
 
 
-class TermsOfServiceCreateView(
-    AgreementCreateMixin, BaseTermsOfServiceView, CreateView
-):
+class TaskOrderCreateView(AgreementCreateMixin, BaseTaskOrderView, CreateView):
     """Also prefilled from ?user_id=, taking the subcontractor's rate."""
 
     def get_initial(self):
@@ -217,23 +215,17 @@ class TermsOfServiceCreateView(
         return initial
 
 
-class TermsOfServiceDetailView(
-    AgreementDetailMixin, BaseTermsOfServiceView, DetailView
-):
+class TaskOrderDetailView(AgreementDetailMixin, BaseTaskOrderView, DetailView):
     pass
 
 
-class TermsOfServiceUpdateView(
-    AgreementUpdateMixin, BaseTermsOfServiceView, UpdateView
-):
+class TaskOrderUpdateView(AgreementUpdateMixin, BaseTaskOrderView, UpdateView):
     pass
 
 
-class TermsOfServiceDeleteView(
-    AgreementDeleteMixin, BaseTermsOfServiceView, DeleteView
-):
+class TaskOrderDeleteView(AgreementDeleteMixin, BaseTaskOrderView, DeleteView):
     pass
 
 
-class TermsOfServiceCopyView(AgreementCopyMixin, BaseTermsOfServiceView, CreateView):
+class TaskOrderCopyView(AgreementCopyMixin, BaseTaskOrderView, CreateView):
     pass

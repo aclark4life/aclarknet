@@ -127,7 +127,7 @@ class ProjectDetailView(BaseProjectView, DetailView):
             q
             for q in [
                 project.statements_of_work.all(),
-                project.terms_of_service.all(),
+                project.task_orders.all(),
                 invoices,
             ]
             if q.exists()
