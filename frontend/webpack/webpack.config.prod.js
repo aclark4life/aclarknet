@@ -8,13 +8,12 @@ module.exports = merge(common, {
   mode: "production",
   devtool: "source-map",
   bail: true,
-  // webpack's 244 KiB default is below what Bootstrap's CSS or react-dom
-  // weigh alone. Budget just above today's sizes (largest asset 1.82 MiB,
-  // app entrypoint 2.62 MiB, mostly Font Awesome's JS icons) so growth
-  // still warns.
+  // webpack's 244 KiB default is below what our Bootstrap-based CSS weighs
+  // alone. Budget just above today's sizes (largest asset 578 KiB, app
+  // entrypoint 1.2 MiB) so growth still warns.
   performance: {
-    maxAssetSize: 2 * 1024 * 1024,
-    maxEntrypointSize: 3 * 1024 * 1024,
+    maxAssetSize: 640 * 1024,
+    maxEntrypointSize: 1.5 * 1024 * 1024,
   },
   output: {
     filename: "js/[name].[chunkhash:8].js",
