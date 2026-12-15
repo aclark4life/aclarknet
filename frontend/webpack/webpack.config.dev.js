@@ -34,6 +34,8 @@ module.exports = merge(common, {
       files: Path.resolve(__dirname, "../src/**/*.s?(a|c)ss"),
     }),
     new ESLintPlugin({
+      // The config is still .eslintrc; v6 of this plugin defaults to flat config.
+      configType: "eslintrc",
       extensions: "js",
       emitWarning: true,
       files: Path.resolve(__dirname, "../src"),
