@@ -88,7 +88,7 @@ jobs:
         env:
           LD_LIBRARY_PATH: /usr/local/lib/mongo_crypt_v1/
         run: |
-          pytest db/tests/base.py
+          pytest db/tests/
 
   frontend:
     name: Build frontend assets
