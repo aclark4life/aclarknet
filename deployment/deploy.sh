@@ -135,10 +135,19 @@ build_frontend() {
     echo -e "${GREEN}Building frontend assets...${NC}"
     cd ${DEPLOY_DIR}
 
-    # Install Node.js dependencies if not already installed
-    if [ ! -d "node_modules" ]; then
-        npm install
+    # The lockfile needs the Node version in .nvmrc (22).
+    local NODE_MAJOR
+    NODE_MAJOR=$(node -p 'process.versions.node.split(".")[0]')
+    if [ "${NODE_MAJOR}" -lt 22 ]; then
+        echo -e "${RED}Node.js 22 or newer is required (found $(node --version)).${NC}"
+        echo -e "${YELLOW}On Amazon Linux 2023:${NC}"
+        echo -e "  sudo dnf install nodejs22 && sudo alternatives --set node /usr/bin/node-22"
+        exit 1
     fi
+
+    # Install exactly what's in package-lock.json on every deploy, so
+    # dependency updates reach production (node_modules survives rsync).
+    npm ci
 
     # Build production assets
     npm run build
