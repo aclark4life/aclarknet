@@ -1,3 +1,5 @@
+import datetime
+
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
@@ -105,6 +107,31 @@ class Contact(BaseModel, ContactInfoMixin):
         return reverse("contact_view", args=[self.id])
 
 
+class ProjectQuerySet(models.QuerySet):
+    def current(self, today=None, include=None):
+        """Projects for which ``Project.is_current()`` is true.
+
+        ``include`` is the pk of a project to keep regardless, e.g. the one
+        already chosen on a form being edited.
+        """
+        today = today or timezone.localdate()
+        cutoff = today - datetime.timedelta(days=365)
+        current = (
+            models.Q(end_date__gte=today)
+            | models.Q(end_date__isnull=True, start_date__gte=cutoff)
+            | models.Q(
+                end_date__isnull=True,
+                start_date__isnull=True,
+                created__gte=timezone.make_aware(
+                    datetime.datetime.combine(cutoff, datetime.time.min)
+                ),
+            )
+        )
+        if include is not None:
+            current |= models.Q(pk=include)
+        return self.filter(current)
+
+
 class Project(BaseModel, ContactInfoMixin):
     client = models.ForeignKey(
         Client,
@@ -123,6 +150,8 @@ class Project(BaseModel, ContactInfoMixin):
         on_delete=models.SET_NULL,
         related_name="default_for_projects",
     )
+
+    objects = ProjectQuerySet.as_manager()
 
     class Meta:
         ordering = ["name"]

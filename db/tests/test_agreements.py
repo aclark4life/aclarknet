@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model
 from django.template import Context, Template
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from db.forms import StatementOfWorkForm, TaskOrderForm
 from db.models import Client, Project, StatementOfWork, TaskOrder
@@ -142,3 +143,44 @@ class AgreementViewsTest(TestCase):
         )
         self.assertRedirects(response, reverse("statementofwork_index"))
         self.assertFalse(StatementOfWork.objects.filter(pk=self.sow.pk).exists())
+
+
+class CurrentProjectsTest(TestCase):
+    def setUp(self):
+        self.today = datetime.date(2026, 12, 14)
+        day = datetime.timedelta(days=1)
+        self.active = Project.objects.create(name="Active", end_date=self.today)
+        self.ended = Project.objects.create(name="Ended", end_date=self.today - day)
+        self.recent = Project.objects.create(
+            name="Recent", start_date=self.today - 365 * day
+        )
+        self.stale = Project.objects.create(
+            name="Stale", start_date=self.today - 366 * day
+        )
+        # No dates: counts as current for a year after it was created.
+        self.undated = Project.objects.create(name="Undated")
+
+    def test_matches_is_current(self):
+        today = timezone.localdate()
+        current = set(Project.objects.current(today=today))
+        for project in Project.objects.all():
+            with self.subTest(project=project.name):
+                self.assertEqual(project in current, project.is_current(today))
+
+    def test_current_on_a_fixed_date(self):
+        names = {p.name for p in Project.objects.current(today=self.today)} - {
+            "Undated"
+        }
+        self.assertEqual(names, {"Active", "Recent"})
+
+    def test_form_offers_only_current_projects(self):
+        form = StatementOfWorkForm()
+        self.assertNotIn(self.ended, form.fields["project"].queryset)
+        self.assertIn(self.undated, form.fields["project"].queryset)
+
+    def test_form_keeps_chosen_project_that_has_ended(self):
+        sow = StatementOfWork.objects.create(project=self.ended)
+        form = TaskOrderForm(instance=TaskOrder(project=self.ended))
+        self.assertIn(self.ended, form.fields["project"].queryset)
+        form = StatementOfWorkForm(instance=sow)
+        self.assertIn(self.ended, form.fields["project"].queryset)

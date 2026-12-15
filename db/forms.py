@@ -217,6 +217,11 @@ class AgreementFormMixin:
         super().__init__(*args, **kwargs)
         # Assigned on save, like invoice numbers.
         self.fields["number"].disabled = True
+        # Only offer active projects, plus the one already chosen if it has
+        # since ended.
+        self.fields["project"].queryset = Project.objects.current(
+            include=self.instance.project_id
+        )
         self.helper = FormHelper()
         self.helper.form_method = "post"
         self.helper.form_class = "form-inline"
