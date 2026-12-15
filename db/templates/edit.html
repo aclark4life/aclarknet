@@ -35,7 +35,7 @@
 {% endblock %}
 {% block extra_js %}
   {{ block.super }}
-  {% if model_name == "time" %}
+  {% if model_name == "time" or model_name == "statementofwork" %}
     <script>
       window.TIME_API_URLS = {
         invoice: "{% url 'time_index' %}/api/invoice/",
