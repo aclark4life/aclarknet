@@ -65,10 +65,23 @@ def get_model_config(model_name):
             "active_val": False,
             "has_user_field": False,
         },
+        "statementofwork": {
+            "model": apps.get_model("db", "StatementOfWork"),
+            "active_val": False,
+            "has_user_field": False,
+            "superuser_only": True,
+        },
+        "taskorder": {
+            "model": apps.get_model("db", "TaskOrder"),
+            "active_val": False,
+            "has_user_field": False,
+            "superuser_only": True,
+        },
     }
     return config.get(model_name)
 
 
+@login_required
 @transaction.atomic
 def update_selected_entries(request):
     if request.method != "POST":
@@ -83,6 +96,12 @@ def update_selected_entries(request):
 
     if not model_conf:
         messages.error(request, "Invalid model selected.")
+        return HttpResponseRedirect(reverse("dashboard"))
+
+    if model_conf.get("superuser_only") and not request.user.is_superuser:
+        messages.error(
+            request, "You do not have permission to modify these entries."
+        )
         return HttpResponseRedirect(reverse("dashboard"))
 
     if not entry_ids:
